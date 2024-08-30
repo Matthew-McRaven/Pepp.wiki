@@ -28,4 +28,5 @@ And now, the author of gold, Ian Lance Taylor's 20 part Linker posts...
 * [Incremental Linking](http://www.airs.com/blog/archives/55)
 * [__start and __stop Symbols, Byte Swapping](http://www.airs.com/blog/archives/56)
 * [Last post; Update on gold's status](http://www.airs.com/blog/archives/57)
+
 I release this message (the ToC and comments) into the public domain, no right reserved. Use it, copy it, perform it, create derivative works with no restrictions and without any further permission from me.
