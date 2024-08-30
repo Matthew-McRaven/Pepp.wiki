@@ -1,17 +1,5 @@
 Copied over from https://lwn.net/Articles/276782/ to ensure links stay live.
 
-===
-
-# ToC
-Since I couldn't find any well-linked ToC of Ian's 20-part essay on linkers either on his blog, or here, I decided to post one. (And yes, I know the post URLs are consecutive numbers; nevertheless...)
-
-I compiled the titles mainly from Ian's section titles, as Ian just referred to the parts by number.
-
-And now, the author of gold, Ian Lance Taylor's 20 part Linker posts...
-
-* [Introduction, personal history, first half of what's-a-linker](http://www.airs.com/blog/archives/38)
-* [What's-a-linker: Dynamic linking, linker data types, linker operation](http://www.airs.com/blog/archives/39)
-* [Address spaces, Object file formats](http://www.airs.com/blog/archives/40)
 * [Shared Libraries](http://www.airs.com/blog/archives/41)
 * [More Shared Libraries -- specifically, linker implementation; ELF Symbols](http://www.airs.com/blog/archives/42)
 * [Relocations, Position Dependent Shared Libraries](http://www.airs.com/blog/archives/43)
@@ -32,7 +20,7 @@ And now, the author of gold, Ian Lance Taylor's 20 part Linker posts...
 
 I release this message (the ToC and comments) into the public domain, no right reserved. Use it, copy it, perform it, create derivative works with no restrictions and without any further permission from me.
 
-# Introduction, personal history, first half of what's-a-linker
+# [Introduction, personal history, first half of what's-a-linker](http://www.airs.com/blog/archives/38)
 Linkers part 1
 I’ve been working on and off on a new linker. To my surprise, I’ve discovered in talking about this that some people, even some computer programmers, are unfamiliar with the details of the linking process. I’ve decided to write some notes about linkers, with the goal of producing an essay similar to my existing one about the GNU configure and build system.
 
@@ -62,7 +50,7 @@ Linkers still do the same job today. In the decades that followed, one new featu
 
 More tomorrow.
 
-# What's-a-linker: Dynamic linking, linker data types, linker operation
+# [What's-a-linker: Dynamic linking, linker data types, linker operation](http://www.airs.com/blog/archives/39)
 
 Linkers part 2
 I’m back, and I’m still doing the linker technical introduction.
@@ -104,11 +92,7 @@ At this point we already know enough to understand the basic steps used by every
 More tomorrow.
 
 
-# Address spaces, Object file formats
-
-Continuing notes on linkers.
-
-Address Spaces
+# [Address spaces, Object file formats](http://www.airs.com/blog/archives/40)
 
 An address space is simply a view of memory, in which each byte has an address. The linker deals with three distinct types of address space.
 
@@ -144,6 +128,7 @@ More next week.
 
 
 # Shared Libraries
+
 Shared Libraries
 
 We’ve talked a bit about what object files and executables look like, so what do shared libraries look like? I’m going to focus on ELF shared libraries as used in SVR4 (and GNU/Linux, etc.), as they are the most flexible shared library implementation and the one I know best.
