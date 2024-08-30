@@ -1,12 +1,5 @@
 Copied over from https://lwn.net/Articles/276782/ to ensure links stay live.
 
-* [Shared Libraries](http://www.airs.com/blog/archives/41)
-* [More Shared Libraries -- specifically, linker implementation; ELF Symbols](http://www.airs.com/blog/archives/42)
-* [Relocations, Position Dependent Shared Libraries](http://www.airs.com/blog/archives/43)
-* [Thread Local Storage (TLS) optimization](http://www.airs.com/blog/archives/44)
-* [ELF Segments and Sections](http://www.airs.com/blog/archives/45)
-* [Symbol Versions, Relaxation optimization,](http://www.airs.com/blog/archives/46)
-* [Parallel linking](http://www.airs.com/blog/archives/47)
 * [Archive format](http://www.airs.com/blog/archives/48)
 * [Symbol resolution](http://www.airs.com/blog/archives/49)
 * [Symbol resolution from the user's point of view; Static Linking vs. Dynamic Linking](http://www.airs.com/blog/archives/50)
@@ -127,7 +120,7 @@ The ELF object file format stores debugging information in sections with special
 More next week.
 
 
-# Shared Libraries
+# [Shared Libraries](http://www.airs.com/blog/archives/41)
 
 Shared Libraries
 
@@ -153,15 +146,17 @@ Before giving an example, I will talk about the other major data structure in po
 
 For example, on the i386, the address of the GOT is held in the register %ebx. This register is initialized at the entry to each function in position independent code. The initialization sequence varies from one compiler to another, but typically looks something like this:
 
-
+```
 call __i686.get_pc_thunk.bx
 add $offset,%ebx
+```
 
-The function __i686.get_pc_thunk.bx simply looks like this:
+The function `__i686.get_pc_thunk.bx` simply looks like this:
 
-
+```
 mov (%esp),%ebx
 ret
+```
 
 This sequence of instructions uses a position independent sequence to get the address at which it is running. Then is uses an offset to get the address of the GOT. Note that this requires that the GOT always be a fixed offset from the code, regardless of where the shared library is loaded. That is, the dynamic linker must load the shared library as a fixed unit; it may not load different parts at varying addresses.
 
@@ -169,16 +164,18 @@ Global and static variables are now read or written by first loading the address
 
 For function calls, the program linker will set up a PLT entry to look like this:
 
-
+```
 jmp *offset(%ebx)
 pushl #index
 jmp first_plt_entry
+```
 
 The program linker will allocate an entry in the GOT for each entry in the PLT. It will create a dynamic relocation for the GOT entry of type JMP_SLOT. It will initialize the GOT entry to the base address of the shared library plus the address of the second instruction in the code sequence above. When the dynamic linker does the initial lazy binding on a JMP_SLOT reloc, it will simply add the difference between the shared library load address and the shared library base address to the GOT entry. The effect is that the first jmp instruction will jump to the second instruction, which will push the index entry and branch to the first PLT entry. The first PLT entry is special, and looks like this:
 
-
+```
 pushl 4(%ebx)
 jmp *8(%ebx)
+```
 
 This references the second and third entries in the GOT. The dynamic linker will initialize them to have appropriate values for a callback into the dynamic linker itself. The dynamic linker will use the index pushed by the first code sequence to find the JMP_SLOT relocation. When the dynamic linker determines the function to be called, it will store the address of the function into the GOT entry references by the first code sequence. Thus, the next time the function is called, the jmp instruction will branch directly to the right code.
 
@@ -189,11 +186,7 @@ On other processors, the details are naturally different. However, the general f
 More tomorrow.
 
 
-# More Shared Libraries -- specifically, linker implementation; ELF Symbols
-
-
-Linkers part 5
-Shared Libraries Redux
+# [More Shared Libraries -- specifically, linker implementation; ELF Symbols](http://www.airs.com/blog/archives/42)
 
 Yesterday I talked about how shared libraries work. I realized that I should say something about how linkers implement shared libraries. This discussion will again be ELF specific.
 
@@ -233,56 +226,55 @@ A weak defined symbol is permitted to be linked with a non-weak defined symbol o
 
 The type of an ELF symbol is one of the following:
 
-STT_NOTYPE: no particular type.
-STT_OBJECT: a data object, such as a variable.
-STT_FUNC: a function
-STT_SECTION: a local symbol associated with a section. This type of symbol is used to reduce the number of local symbols required, by changing all relocations against local symbols in a specific section to use the STT_SECTION symbol instead.
-STT_FILE: a special symbol whose name is the name of the source file which produced the object file.
-STT_COMMON: a common symbol. This is the same as setting the section index to SHN_COMMON, except in a shared object. The program linker will normally have allocated space for the common symbol in the shared object, so it will have a real section index. The STT_COMMON type tells the dynamic linker that although the symbol has a regular definition, it is a common symbol.
-STT_TLS: a symbol in the Thread Local Storage area. I will describe this in more detail some other day.
+* STT_NOTYPE: no particular type.
+* STT_OBJECT: a data object, such as a variable.
+* STT_FUNC: a function
+* STT_SECTION: a local symbol associated with a section. This type of symbol is used to reduce the number of local symbols required, by changing all relocations against local symbols in a specific section to use the STT_SECTION symbol instead.
+* STT_FILE: a special symbol whose name is the name of the source file which produced the object file.
+* STT_COMMON: a common symbol. This is the same as setting the section index to SHN_COMMON, except in a shared object. The program linker will normally have allocated space for the common symbol in the shared object, so it will have a real section index. The STT_COMMON type tells the dynamic linker that although the symbol has a regular definition, it is a common symbol.
+* STT_TLS: a symbol in the Thread Local Storage area. I will describe this in more detail some other day.
+
 ELF symbol visibility was invented to provide more control over which symbols were accessible outside a shared library. The basic idea is that a symbol may be global within a shared library, but local outside the shared library.
 
-STV_DEFAULT: the usual visibility rules apply: global symbols are visible everywhere.
-STV_INTERNAL: the symbol is not accessible outside the current executable or shared library.
-STV_HIDDEN: the symbol is not visible outside the current executable or shared library, but it may be accessed indirectly, probably because some code took its address.
-STV_PROTECTED: the symbol is visible outside the current executable or shared object, but it may not be overridden. That is, if a protected symbol in a shared library is referenced by other code in the shared library, that other code will always reference the symbol in the shared library, even if the executable defines a symbol with the same name.
+* STV_DEFAULT: the usual visibility rules apply: global symbols are visible everywhere.
+* STV_INTERNAL: the symbol is not accessible outside the current executable or shared library.
+* STV_HIDDEN: the symbol is not visible outside the current executable or shared library, but it may be accessed indirectly, probably because some code took its address.
+* STV_PROTECTED: the symbol is visible outside the current executable or shared object, but it may not be overridden. That is, if a protected symbol in a shared library is referenced by other code in the shared library, that other code will always reference the symbol in the shared library, even if the executable defines a symbol with the same name.
 I’ll described symbol versions later.
 
 More tomorrow.
 
-# Relocations, Position Dependent Shared Libraries
-
-So many things to talk about. Let’s go back and cover relocations in some more detail, with some examples.
-
-Relocations
+# [Relocations, Position Dependent Shared Libraries](http://www.airs.com/blog/archives/43)
 
 As I said back in part 2, a relocation is a computation to perform on the contents. And as I said yesterday, a relocation can also direct the linker to take other actions, like creating a PLT or GOT entry. Let’s take a closer look at the computation.
 
 In general a relocation has a type, a symbol, an offset into the contents, and an addend.
-From the linker’s point of view, the contents are simply an uninterpreted series of bytes. A relocation changes those bytes as necessary to produce the correct final executable. For example, consider the C code g = 0; where g is a global variable. On the i386, the compiler will turn this into an assembly language instruction, which will most likely be movl $0, g (for position dependent code–position independent code would loading the address of g from the GOT). Now, the g in the C code is a global variable, and we all more or less know what that means. The g in the assembly code is not that variable. It is a symbol which holds the address of that variable.
+From the linker’s point of view, the contents are simply an uninterpreted series of bytes. A relocation changes those bytes as necessary to produce the correct final executable. For example, consider the C code g = 0; where g is a global variable. On the i386, the compiler will turn this into an assembly language instruction, which will most likely be `movl $0, g` (for position dependent code–position independent code would loading the address of g from the GOT). Now, the g in the C code is a global variable, and we all more or less know what that means. The g in the assembly code is not that variable. It is a symbol which holds the address of that variable.
 
 The assembler does not know the address of the global variable g, which is another way of saying that the assembler does not know the value of the symbol g. It is the linker that is going to pick that address. So the assembler has to tell the linker that it needs to use the address of g in this instruction. The way the assembler does this is to create a relocation. We don’t use a separate relocation type for each instruction; instead, each processor will have a natural set of relocation types which are appropriate for the machine architecture. Each type of relocation expresses a specific computation.
 
 In the i386 case, the assembler will generate these bytes:
 
-c7 05 00 00 00 00 00 00 00 00
+`c7 05 00 00 00 00 00 00 00 00`
 
 The c7 05 are the instruction (movl constant to address). The first four 00 bytes are the 32-bit constant 0. The second four 00 bytes are the address. The assembler tells the linker to put the value of the symbol g into those four bytes by generating (in this case) a R_386_32 relocation. For this relocation the symbol will be g, the offset will be to the last four bytes of the instruction, the type will be R_386_32, and the addend will be 0 (in the case of the i386 the addend is stored in the contents rather than in the relocation itself, but this is a detail). The type R_386_32 expresses a specific computation, which is: put the 32-bit sum of the value of the symbol and the addend into the offset. Since for the i386 the addend is stored in the contents, this can also be expressed as: add the value of the symbol to the 32-bit field at the offset. When the linker performs this computation, the address in the instruction will be the address of the global variable g. Regardless of the details, the important point to note is that the relocation adjusts the contents by applying a specific computation selected by the type.
 
 An example of a simple case which does use an addend would be
 
-
+```
 char a[10]; // A global array.
 char* p = &a[1]; // In a function.
+```
 
 The assignment to p will wind up requiring a relocation for the symbol a. Here the addend will be 1, so that the resulting instruction references a + 1 rather than a + 0.
 
 To point out how relocations are processor dependent, let’s consider g = 0; on a RISC processor: the PowerPC (in 32-bit mode). In this case, multiple assembly language instructions are required:
 
-
+```
 li 1,0 // Set register 1 to 0
 lis 9,g@ha // Load high-adjusted part of g into register 9
 stw 1,g@l(9) // Store register 1 to address in register 9 plus low adjusted part g
+```
 
 The lis instruction loads a value into the upper 16 bits of register 9, setting the lower 16 bits to zero. The stw instruction adds a signed 16 bit value to register 9 to form an address, and then stores the value of register 1 at that address. The @hapart of the operand directs the assembler to generate a R_PPC_ADDR16_HA reloc. The @l produces a R_PPC_ADDR16_LO reloc. The goal of these relocs is to compute the value of the symbol g and use it as the store address.
 
@@ -302,7 +294,8 @@ The advantage of the PLT and GOT is that they move the relocations elsewhere, to
 
 I’ll be taking a vacation for the long weekend. My next post will most likely be on Tuesday.
 
-# Thread Local Storage (TLS) optimization
+
+# [Thread Local Storage (TLS) optimization](http://www.airs.com/blog/archives/44)
 
 As we’ve seen, what linkers do is basically quite simple, but the details can get complicated. The complexity is because smart programmers can see small optimizations to speed up their programs a little bit, and somtimes the only place those optimizations can be implemented is the linker. Each such optimizations makes the linker a little more complicated. At the same time, of course, the linker has to run as fast as possible, since nobody wants to sit around waiting for it to finish. Today I’ll talk about a classic small optimization implemented by the linker.
 
@@ -366,7 +359,7 @@ That was a real whirlwind tour. There are three separate but related TLS impleme
 
 Is TLS worth the additional complexity in the program linker and the dynamic linker? Since those tools are used for every program, and since the C standard global variable errno in particular can be implemented using TLS, the answer is most likely yes.
 
-# ELF Segments and Sections
+# [ELF Segments and Sections](http://www.airs.com/blog/archives/45)
 
 ELF Segments
 
@@ -401,7 +394,7 @@ Now that we’ve done segments, lets take a quick look at the details of ELF sec
 
 ELF sections have several fields.
 
-Name.
+* Name.
 * Type. I discuss section types below.
 * Flags. I discuss section flags below.
 * Address. This is the address of the section. In an object file this is normally zero. In an executable or shared library it is the virtual address. Since executables are normally accessed via segments, this is essentially documentation.
@@ -447,7 +440,8 @@ These are the types of section flags.
 * SHF_GROUP: This section appears in a group (see SHT_GROUP, above).
 * SHF_TLS: This section holds TLS data.
 
-# Symbol Versions, Relaxation optimization
+# [Symbol Versions, Relaxation optimization](http://www.airs.com/blog/archives/46)
+
 A shared library provides an API. Since executables are built with a specific set of header files and linked against a specific instance of the shared library, it also provides an ABI. It is desirable to be able to update the shared library independently of the executable. This permits fixing bugs in the shared library, and it also permits the shared library and the executable to be distributed separately. Sometimes an update to the shared library requires changing the API, and sometimes changing the API requires changing the ABI. When the ABI of a shared library changes, it is no longer possible to update the shared library without updating the executable. This is unfortunate.
 
 For example, consider the system C library and the stat function. When file systems were upgraded to support 64-bit file offsets, it became necessary to change the type of some of the fields in the stat struct. This is a change in the ABI of stat. New versions of the system library should provide a stat which returns 64-bit values. But old existing executables call stat expecting 32-bit values. This could be addressed by using complicated macros in the system header files. But there is a better way.
@@ -476,7 +470,7 @@ Of course it is also possible to apply relaxations which do not change the size 
 
 More tomorrow. I apologize for the haphazard arrangement of these linker notes. I’m just writing about ideas as I think of them, rather than being organized about that. If I do collect these notes into an essay, I’ll try to make them more structured.
 
-# Parallel linking
+# [Parallel linking](http://www.airs.com/blog/archives/47)
 It is possible to parallelize the linking process somewhat. This can help hide I/O latency and can take better advantage of modern multi-core systems. My intention with gold is to use these ideas to speed up the linking process.
 
 The first area which can be parallelized is reading the symbols and relocation entries of all the input files. The symbols must be processed in order; otherwise, it will be difficult for the linker to resolve multiple definitions correctly. In particular all the symbols which are used before an archive must be fully processed before the archive is processed, or the linker won’t know which members of the archive to include in the link (I guess I haven’t talked about archives yet). However, despite these ordering requirements, it can be beneficial to do the actual I/O in parallel.
@@ -490,6 +484,7 @@ Since the final size of the output file is known after the layout phase, it is p
 Just a short entry tonight. More tomorrow.
 
 # Archive format
+
 Archives are a traditional Unix package format. They are created by the ar program, and they are normally named with a .a extension. Archives are passed to a Unix linker with the -l option.
 
 Although the ar program is capable of creating an archive from any type of file, it is normally used to put object files into an archive. When it is used in this way, it creates a symbol table for the archive. The symbol table lists all the symbols defined by any object file in the archive, and for each symbol indicates which object file defines it. Originally the symbol table was created by the ranlib program, but these days it is always created by ar by default (despite this, many Makefiles continue to run ranlib unnecessarily).
