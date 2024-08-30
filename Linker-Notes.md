@@ -2,6 +2,7 @@ Copied over from https://lwn.net/Articles/276782/ to ensure links stay live.
 
 ===
 
+# ToC
 Since I couldn't find any well-linked ToC of Ian's 20-part essay on linkers either on his blog, or here, I decided to post one. (And yes, I know the post URLs are consecutive numbers; nevertheless...)
 
 I compiled the titles mainly from Ian's section titles, as Ian just referred to the parts by number.
