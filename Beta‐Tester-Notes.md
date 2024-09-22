@@ -26,7 +26,7 @@ E.g., [x86-64](https://en.wikipedia.org/wiki/X86-64) is the ISA Intel implements
   - Designed for easy hand translation from C to assembly
 - [Accumulator machine](https://en.m.wikipedia.org/wiki/Accumulator_(computing)#Accumulator_machines) with 1 general purpose register and 5 special registers. See register descriptions [in the Registers section](#Registers)
 - Unary instructions do not access memory and only operate directly on registers
-- Non-unary instructions contain a extra 16-bit operand, which is interpreted using one of 8 addressing modes
+- Non-unary instructions contain a extra 16-bit operand, which is interpreted using one of [8 addressing modes](#Addressing-Modes)
 - With only 1 GP register, `C` operations like `B, A = A, B` need extra temporary variables in memory
 - Uses [memory-mapped IO](https://en.wikipedia.org/wiki/Memory-mapped_I/O_and_port-mapped_I/O)
   - Read and write specific memory addresses for stdin, stdout rather than accessing files
@@ -40,3 +40,15 @@ E.g., [x86-64](https://en.wikipedia.org/wiki/X86-64) is the ISA Intel implements
 | Program Counter       | `PC`       | Special             | Contains the address of the next instruction to execute. Modified with control flow mnemonics like `BR`, `CALL`, and `RET` |
 | Instruction Specifier | `IS`       | Special             | Contains the current opcode. Not accessible by the user                                                                    |
 | Operand Specifier     | `OS`       | Special             | Contains the opcode's argument if it is non-unary. Not accessible by the user                                              |
+
+## Addressing Modes
+| Addressing Mode         | `aaa`-field | `a`-field | Letters | Operand               | Commonly used to Access...                                         |
+|-------------------------|-------------|-----------|---------|-----------------------|--------------------------------------------------------------------|
+| Immediate               | `000`       | `0`       | i       | OS                    | Constants                                                          |
+| Direct                  | `001`       |           | d       | Mem[OS]               | Global variables                                                   |
+| Indirect                | `010`       |           | n       | Mem[Mem[OS]]          | Items pointed to with a global pointer                             |
+| Stack-relative          | `011`       |           | s       | Mem[SP + OS]          | Variables allocated on the stack                                   |
+| Stack-relative deferred | `100`       |           | sf      | Mem[Mem[SP + OS]]     | Items pointed to with stack-allocated pointers                     |
+| Indexed                 | `101`       | `1`       | x       | Mem[OS + X]           | Items in global arrays                                             |
+| Stack-Indexed           | `110`       |           | sx      | Mem[SP + OS + X]      | Fields in stack-allocated structs, items in stack-allocated arrays |
+| Stack-deferred indexed  | `111`       |           | sfx     | Mem[Mem[SP + OS] + X] | Fields in struct pointed to by a stack-allocated pointer           |
