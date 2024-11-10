@@ -1,1 +1,1 @@
-- Documentation is available at: https://docs.compsys-pep.com/
+Documentation is available at: https://docs.compsys-pep.com/
