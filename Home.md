@@ -1,1 +1,1 @@
-Welcome to the Pepp wiki!
+- Documentation is available at: https://docs.compsys-pep.com/
